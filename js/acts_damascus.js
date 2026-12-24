@@ -28,9 +28,11 @@ CQ.chapters.push({id:'damascus',no:24,title:'Ánh sáng trên đường Đa-mác
   [[-18,-58,8,7,4.2,0],[-6,-60,8,7,5,0],[8,-59,8,7,4.4,0],[20,-57,7,7,3.6,0]].forEach((a,i)=>CQ.house(a[0],a[1],a[2],a[3],a[4],a[5],{stone:'lime',plaster:i%2}));
   /* the donkey with luggage */
   const dk=new T.Group(),gr=toon('#8f8274'),dkm=(g,x,y,z,s)=>{const m=mesh(g,gr,x,y,z,dk);m.scale.set(...s);return m;};
+  if(window.GX&&window.GX.equine)dk.add(window.GX.equine({color:'#8f8274',cloth:'#b5483a',pack:'#e9dcc0'}));else{
   dkm(new T.SphereGeometry(.5,10,8),0,1,0,[.8,.9,1.5]);dkm(new T.SphereGeometry(.28,8,6),0,1.4,.85,[.9,1,1.3]);
   for(const x of[-.28,.28])for(const z of[-.5,.5])mesh(new T.CylinderGeometry(.07,.06,.8,6),gr,x,.4,z,dk);
   mesh(new T.BoxGeometry(.9,.5,.7),toon('#b5483a'),0,1.55,0,dk);mesh(new T.BoxGeometry(.7,.35,.5),toon('#e9dcc0'),0,1.95,0,dk);
+  }
   dk.position.set(2.8,H(2.8,16),16);dk.rotation.y=3.5;W.scene.add(dk);W.circles.push({x:2.8,z:16,r:.9});
   /* the light from heaven */
   const gm=new T.MeshBasicMaterial({color:'#fffbe0',transparent:true,opacity:0,depthWrite:false}),glow=mesh(new T.SphereGeometry(1,20,14),gm,0,10,2,W.scene,false);

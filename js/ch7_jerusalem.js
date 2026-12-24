@@ -26,9 +26,11 @@ CQ.chapters.push({id:'ch7',no:17,title:'Giê-ru-sa-lem',sub:'Vào thành, tiệc
   const cp=[];for(let x=-134;x<-83;x+=1.3){cp.push([x+rr(-.3,.3),AZ+4+rr(0,1.4),3.14]);cp.push([x+rr(-.3,.3),AZ-4-rr(0,1.4),0]);}CQ.crowd(cp);
   const jesus=CQ.place(CQ.makeChar(CQ.CAST.jesus),-134,AZ,1.57);jesus.dy=.62;
   const dk=new T.Group();W.scene.add(dk);const dm=toon('#8f8a80');
+  if(window.GX&&window.GX.equine)dk.add(window.GX.equine({color:'#968c80',cloth:'#b5483a'}));else{
   mesh(new T.SphereGeometry(.45,12,10),dm,0,.85,0,dk).scale.set(1,.85,1.6);mesh(new T.SphereGeometry(.26,10,8),dm,0,1.25,.85,dk).scale.set(.8,.9,1.4);
   for(const s of[-1,1]){mesh(new T.ConeGeometry(.07,.42,6),dm,s*.13,1.62,.72,dk);for(const lz of[-.42,.42])mesh(new T.CylinderGeometry(.07,.06,.6,6),toon('#6f6a62'),s*.22,.3,lz,dk);}
   mesh(new T.BoxGeometry(.8,.06,.7),toon('#b5483a'),0,1.24,-.05,dk);
+  }
   W.tick.push(()=>{dk.visible=jesus.dy>.5;dk.position.set(jesus.x,W.H(jesus.x,jesus.z),jesus.z);dk.rotation.y=jesus.g.rotation.y;});
   const fm=toon('#4f9b3c',{side:T.DoubleSide});
   const branch=(x,z,i)=>{const g=new T.Group();g.position.set(x,H(x,z)+.15,z);g.rotation.y=R()*6;W.scene.add(g);const fg=new T.PlaneGeometry(.7,2.4,2,5);fg.rotateX(-Math.PI/2);mesh(fg,fm,0,0,0,g);mesh(new T.CylinderGeometry(.03,.03,2.4,5),toon('#3f7f30'),0,.02,0,g).rotation.x=Math.PI/2;

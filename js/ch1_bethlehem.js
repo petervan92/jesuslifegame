@@ -54,9 +54,11 @@ CQ.chapters.push({id:'ch1',no:1,title:'Bết-lê-hem',sub:'Đồng cỏ ngoài t
   /* angel and heavenly host, hidden until the sheep are home */
   const angel=CQ.place(CQ.makeChar(CQ.CAST.angel),0,11,0);angel.g.visible=false;angel.light.intensity=0;
   const host=new T.Group();host.visible=false;W.scene.add(host);const hm=new T.MeshBasicMaterial({color:'#fff3c0',fog:false});
+  if(window.GX&&window.GX.hostAngel){let k=0;[[5,19,7.4,7],[6,13,11,10.5],[7,6,15.2,15.5]].forEach(([n,z,y,r])=>{for(let i=0;i<n;i++){const u=n>1?i/(n-1)*2-1:0,m=window.GX.hostAngel(k++);m.position.set(u*r,y+Math.abs(u)*1.1+(i%2)*.7,z+Math.abs(u)*2);m.userData.y=m.position.y;m.userData.ry=-u*.35;host.add(m);}});}else{
   for(let i=0;i<14;i++){const a=i/14*6.283,m=new T.Mesh(new T.SphereGeometry(.38,10,8),hm);m.position.set(Math.cos(a)*10,13+Math.sin(i*2.1)*2.5,11+Math.sin(a)*7);host.add(m);
     for(const s of[-1,1]){const w=new T.Mesh(new T.SphereGeometry(.4,8,6),hm);w.scale.set(1,.5,.12);w.position.set(s*.5,.2,-.1);w.rotation.z=s*.6;m.add(w);}}
-  W.tick.push((dt,tt)=>{host.rotation.y=Math.sin(tt*.4)*.25;host.position.y=Math.sin(tt*1.1)*.4;});
+  }
+  W.tick.push((dt,tt)=>{host.rotation.y=Math.sin(tt*.4)*.25;host.position.y=Math.sin(tt*1.1)*.4;host.children.forEach((m,i)=>{if(m.userData.fly)m.userData.fly(tt,i);});});
 
   const inn=CQ.place(CQ.makeChar(CQ.CAST.woman),-6.5,-63.5,.6);
   CQ.addInter({id:'inn',P:inn,name:'bà chủ quán',h:2.05,side:1,run:d=>CQ.say('Bà chủ quán','Nhà quán hết chỗ mất rồi cháu ạ. Có hai vợ chồng từ Na-xa-rét mới tới, bà đành để họ nghỉ tạm chỗ máng cỏ.','Theo Lu-ca 2:7','Đóng',d)});

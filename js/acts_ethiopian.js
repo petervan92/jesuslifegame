@@ -35,10 +35,12 @@ CQ.chapters.push({id:'ethiopian',no:23,title:'Phi-líp và quan Ê-thi-ô-bi',su
   const wood=toon('#8a5a34'),gold=toon('#d9a441'),wheels=[];
   mesh(new T.BoxGeometry(1.7,.14,2),wood,0,.62,0,cg);mesh(new T.BoxGeometry(.1,.7,2),wood,-.85,.95,0,cg);mesh(new T.BoxGeometry(.1,.7,2),wood,.85,.95,0,cg);mesh(new T.BoxGeometry(1.7,.7,.1),wood,0,.95,.95,cg);mesh(new T.BoxGeometry(1.7,.12,.1),gold,0,1.3,.95,cg);
   mesh(new T.BoxGeometry(.12,.12,3.4),wood,0,.7,-2.4,cg);
-  for(const x of[-.95,.95]){const w=new T.Group();w.position.set(x,.55,.1);cg.add(w);wheels.push(w);const rim=mesh(new T.CylinderGeometry(.55,.55,.1,16),wood,0,0,0,w);rim.rotation.z=Math.PI/2;for(let k=0;k<3;k++){const s=mesh(new T.BoxGeometry(.06,1.05,.08),gold,0,0,0,w);s.rotation.x=k*1.047;}}
+  for(const x of[-.95,.95]){const w=new T.Group();w.position.set(x,.55,.1);cg.add(w);wheels.push(w);const rim=mesh(window.GX?new T.TorusGeometry(.5,.055,12,40):new T.CylinderGeometry(.55,.55,.1,16),wood,0,0,0,w);if(window.GX){rim.rotation.y=Math.PI/2;mesh(new T.CylinderGeometry(.1,.1,.2,18),gold,0,0,0,w).rotation.z=Math.PI/2;}else rim.rotation.z=Math.PI/2;for(let k=0;k<3;k++){const s=mesh(new T.BoxGeometry(.06,1.05,.08),gold,0,0,0,w);s.rotation.x=k*1.047;}}
   const horses=[];for(const x of[-.55,.55]){const h=new T.Group();h.position.set(x,0,-2.6);cg.add(h);const hc=x<0?'#5a3a24':'#e6dccb',hm=toon(hc);
+    if(window.GX&&window.GX.equine){const q=window.GX.equine({horse:1,color:hc,mane:x<0?'#2b1f18':'#8a7a66'});q.rotation.y=Math.PI;h.add(q);}else{
     mesh(new T.BoxGeometry(.6,.7,1.5),hm,0,1.05,0,h);for(const lx of[-.2,.2])for(const lz of[-.55,.55])mesh(new T.BoxGeometry(.14,.75,.14),hm,lx,.38,lz,h);
-    const nk=mesh(new T.BoxGeometry(.24,.7,.28),hm,0,1.5,-.8,h);nk.rotation.x=-.5;mesh(new T.BoxGeometry(.22,.26,.55),hm,0,1.85,-1.2,h);mesh(new T.BoxGeometry(.08,.5,.1),toon('#2e2018'),0,1.6,-.62,h);horses.push(h);}
+    const nk=mesh(new T.BoxGeometry(.24,.7,.28),hm,0,1.5,-.8,h);nk.rotation.x=-.5;mesh(new T.BoxGeometry(.22,.26,.55),hm,0,1.85,-1.2,h);mesh(new T.BoxGeometry(.08,.5,.1),toon('#2e2018'),0,1.6,-.62,h);}
+    horses.push(h);}
   const ob={x:CX,z:CZ0-1.5,w:2.4,d:6,rot:0,ox:0};W.obstacles.push(ob);
   W.tick.push((dt,tt)=>{for(const w of wheels)w.rotation.x+=dt*(cg.userData.go?2.2:0);horses.forEach((h,i)=>{h.position.y=Math.sin(tt*2+i)*.02;});});
   const setC=z=>{cg.position.set(CX,H(CX,z),z);ob.z=z-1.5;eth.x=CX;eth.z=z;};

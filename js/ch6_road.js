@@ -22,8 +22,10 @@ CQ.chapters.push({id:'ch6',no:15,title:'Đường lên Giê-ru-sa-lem',sub:'Xa-c
   [[-112,-104,7,6,3.2,0],[-102,-105,6,6,3,.05],[-88,-104,7,6,3.2,-.05],[-78,-105,6,5,2.9,.1],[-110,-86,6,6,3,3.14],[-84,-86,7,6,3.2,3.14],[-74,-86,6,5,2.8,3.1],[-122,-86,6,5,2.9,3.2]].forEach((a,i)=>CQ.house(a[0],a[1],a[2],a[3],a[4],a[5],{stone:'lime',plaster:i%2,awning:i===1?1.2:0,roofJars:i%3===0}));
   [[-118,-98],[-92,-99.5],[-70,-98],[-104,-90.5],[-78,-91],[-126,-92],[-64,-90]].forEach(p=>CQ.palm(p[0],p[1],rr(1,1.3)));
   const fig=new T.Group();fig.position.set(AX,H(AX,AZ+3.4),AZ+3.4);W.scene.add(fig);
+  if(window.GX&&window.GX.trunk)window.GX.trunk(fig,[[[0,-.3,0],[.05,1,0],[-.05,2.1,.05],[.1,3.2,0]],.5,.3],[[[.1,1.9,0],[.5,2.5,0],[1.2,2.8,0],[1.9,3.0,.1],[2.6,4.8,.3]],.27,.09],[[[0,2.7,0],[-.8,3.2,.1],[-1.5,3.8,.1],[-2.1,4.7,-.1]],.25,.09],[[[.1,3,0],[.1,3.7,.6],[.2,4.4,1.5]],.18,.06],[[[.1,3,0],[0,3.9,-.7],[-.2,4.6,-1.6]],.18,.06]);else{
   mesh(new T.CylinderGeometry(.34,.5,3,8),toon('#7a6248'),0,1.5,0,fig);mesh(new T.CylinderGeometry(.2,.28,2.6,7),toon('#7a6248'),1.1,3.2,0,fig).rotation.z=-1.05;mesh(new T.CylinderGeometry(.18,.26,2.2,7),toon('#7a6248'),-.9,3.5,.2,fig).rotation.z=.9;
-  [[0,5.3,0,2.4],[2.2,4.6,.3,1.7],[-2.1,4.8,-.2,1.8],[.3,4.6,1.8,1.6],[-.2,4.7,-1.8,1.6]].forEach((b,i)=>mesh(new T.IcosahedronGeometry(b[3],1),toon(['#5f9a48','#74ad58','#4f8a3e'][i%3]),b[0],b[1],b[2],fig).scale.y=.7);
+  }
+  [[0,5.3,0,2.4],[2.2,4.6,.3,1.7],[-2.1,4.8,-.2,1.8],[.3,4.6,1.8,1.6],[-.2,4.7,-1.8,1.6]].forEach((b,i)=>mesh(new T.IcosahedronGeometry(b[3],1),toon(['#5f9a48','#74ad58','#4f8a3e'][i%3]),b[0],b[1]+(window.GX?.9:0),b[2],fig).scale.y=.7);
   W.circles.push({x:AX,z:AZ+3.4,r:.8});
   const zach=CQ.place(CQ.makeChar({skin:'#c08a5e',tunic:'#6f4f8a',mantle:'#d9a441',sash:'#e9dcc0',hair:'#2e2018',beard:1,S:.8}),AX+1.2,AZ+3.4,2.9);zach.dy=3;
   const jesus=CQ.place(CQ.makeChar(CQ.CAST.jesus),-128,AZ,1.57),peter=CQ.place(CQ.makeChar(CQ.CAST.peter),-131,AZ+1.2,1.57);

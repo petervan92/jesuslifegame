@@ -17,3 +17,5 @@ Game phiêu lưu 3D trên web về cuộc đời Chúa Giê-su, dành cho thiế
 - `jesus.html`: bản prototype 2D ban đầu.
 
 Kinh Thánh trích theo Bản Truyền Thống 1925.
+
+Nghe hết mới được bấm Tiếp: nút "Tiếp" khóa cho tới khi giọng đọc xong. Bật sẵn, tắt trong Cài đặt (localStorage `cq-lock`).

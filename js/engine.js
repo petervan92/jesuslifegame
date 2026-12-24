@@ -288,19 +288,39 @@ const dlg=$('dlg');let spoken='';
 /* Recorded voice: audio/voice/<FNV-1a hash of the line>.mp3, made by tools/make_voice.py. Falls back to the system voice when a line has no file. */
 let voice=null;
 const vHash=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}return (h>>>0).toString(16).padStart(8,'0');};
-function sysSpeak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';u.rate=.92;u.volume=AU.voice;speechSynthesis.speak(u);}catch(e){}}
-function speak(){hush();if(!spoken)return;const t=spoken,a=new Audio('audio/voice/'+vHash(t)+'.mp3');voice=a;a.volume=AU.voice;auRoute(a,'voice');a.onerror=()=>{if(voice===a){voice=null;sysSpeak(t);}};a.play().catch(()=>{});}
-function hush(){if(voice){voice.onerror=null;voice.pause();voice=null;}try{speechSynthesis.cancel();}catch(e){}}
+/* Listen first: while a line is being read the "Tiếp" button is locked and fills up with the reading; it opens when the voice
+   ends. Setting saved in localStorage 'cq-lock' (on by default). A missing file, a voice that stalls or a device with no voice never
+   leaves the button locked for good. */
+let LOCK=true;try{LOCK=localStorage.getItem('cq-lock')!=='0';}catch(e){}
+let gate=null,vTimer=0;
+function gateSet(b,next,label){const g=gate={b,next,label,st:'open'};b.textContent=label;b.disabled=false;b.classList.remove('wait');
+  b.onclick=()=>{if(g.st==='blocked')speak();else if(g.st==='open'){hush();next();}};if(LOCK){g.st='wait';b.disabled=true;b.textContent='Đang đọc…';b.classList.add('wait');b.style.setProperty('--p','0%');}else b.focus();}
+function gateOpen(){const g=gate;if(!g||g.st==='open')return;g.st='open';g.b.disabled=false;g.b.classList.remove('wait');g.b.textContent=g.label;g.b.focus();}
+function gateBlocked(){const g=gate;if(!g||g.st!=='wait')return;g.st='blocked';g.b.disabled=false;g.b.classList.remove('wait');g.b.textContent='Chạm để nghe';}
+function gateBar(p){if(gate&&gate.st==='wait')gate.b.style.setProperty('--p',Math.round(Math.max(0,Math.min(1,p))*100)+'%');}
+function sysSpeak(t){const est=1500+t.length*75,t0=Date.now();let vi=false;const end=()=>{clearInterval(vTimer);gateOpen();};clearInterval(vTimer);
+  try{speechSynthesis.cancel();vi=speechSynthesis.getVoices().some(v=>/^vi/i.test(v.lang));const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';u.rate=.92;u.volume=AU.voice;u.onend=()=>{if(vi)end();};speechSynthesis.speak(u);}catch(e){}
+  /* with no Vietnamese voice the line stays up for about as long as reading it takes */
+  vTimer=setInterval(()=>{const d=Date.now()-t0;gateBar(d/est);if(d>est*(vi?2.5:1))end();},200);}
+function speak(){hush();if(!spoken)return;const t=spoken,a=new Audio('audio/voice/'+vHash(t)+'.mp3');if(gate&&gate.st==='blocked'){gate.st='wait';gate.b.disabled=true;gate.b.classList.add('wait');gate.b.textContent='Đang đọc…';}
+  voice=a;a.volume=AU.voice;auRoute(a,'voice');a.onerror=()=>{if(voice===a){voice=null;sysSpeak(t);}};a.onended=()=>{if(voice===a){clearInterval(vTimer);voice=null;gateOpen();}};
+  let last=-1,idle=0;vTimer=setInterval(()=>{if(voice!==a||document.hidden)return;if(a.duration>0)gateBar(a.currentTime/a.duration);if(a.currentTime!==last){last=a.currentTime;idle=0;}else if((idle+=200)>=10000){clearInterval(vTimer);gateOpen();}},200);
+  a.play().catch(e=>{if(voice===a&&e&&e.name==='NotAllowedError')gateBlocked();});}
+function hush(){clearInterval(vTimer);if(voice){voice.onerror=voice.onended=null;voice.pause();voice=null;}try{speechSynthesis.cancel();}catch(e){}}
 const canSpeak=true;
 /* Auto-read: on by default, saved in localStorage 'cq-auto'; toggled from the top bar (bRead) or Settings (rAuto). */
 let AUTO=true;try{AUTO=localStorage.getItem('cq-auto')!=='0';}catch(e){}
-function autoUI(){const b=$('bRead');b.textContent='Đọc: '+(AUTO?'bật':'tắt');b.setAttribute('aria-pressed',AUTO);$('rAuto').textContent=AUTO?'Tắt tự động đọc':'Bật tự động đọc';}
+const rLock=document.createElement('button'),rNote=document.createElement('p');rLock.id='rLock';rLock.className='alt';rLock.style.margin='8px 0 0 8px';rNote.className='sub';rNote.style.margin='8px 0 0';$('rAuto').after(rLock,rNote);
+const reads=()=>AUTO||LOCK;/* listening first always reads aloud */
+function autoUI(){const b=$('bRead'),on=reads();b.textContent='Đọc: '+(on?'bật':'tắt');b.setAttribute('aria-pressed',on);$('rAuto').textContent=on?'Tắt tự động đọc':'Bật tự động đọc';b.disabled=$('rAuto').disabled=LOCK;b.style.opacity=$('rAuto').style.opacity=LOCK?.6:1;
+  rLock.textContent='Nghe hết mới được bấm Tiếp: '+(LOCK?'bật':'tắt');rLock.setAttribute('aria-pressed',LOCK);rNote.textContent=LOCK?'Nút Tiếp chỉ mở khi giọng đọc đã đọc xong. Muốn tắt giọng đọc, hãy tắt mục này trước.':'Nút Tiếp bấm được ngay, không cần nghe hết.';}
+rLock.onclick=()=>{LOCK=!LOCK;try{localStorage.setItem('cq-lock',LOCK?'1':'0');}catch(e){}if(!LOCK){gateOpen();if(!AUTO)hush();}autoUI();};
 function setAuto(v){AUTO=v;try{localStorage.setItem('cq-auto',v?'1':'0');}catch(e){}if(v){if(spoken&&(dlg.style.display==='block'||$('story').style.display==='flex'))speak();}else hush();autoUI();}
 $('bRead').onclick=()=>setAuto(!AUTO);$('rAuto').onclick=()=>setAuto(!AUTO);autoUI();
 const strip=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 function open(name,html){sfx('open');dlg.style.display='block';dlg.className='';$('dName').textContent=name;$('dBody').innerHTML=html;spoken=strip(html);}
 function say(name,text,ref,btn,cb){open(name,'<p>'+text+'</p>'+(ref?'<div class="ref">'+ref+'</div>':'')+'<div class="row">'+(canSpeak?'<button class="alt" id="dHear">Nghe đọc</button>':'')+'<button class="go" id="dGo">'+(btn||'Tiếp')+'</button></div>');
-  spoken=strip(text);if(canSpeak)$('dHear').onclick=speak;$('dGo').onclick=()=>{hush();cb();};$('dGo').focus();if(AUTO)speak();}
+  spoken=strip(text);if(canSpeak)$('dHear').onclick=speak;gateSet($('dGo'),cb,btn||'Tiếp');if(reads())speak();}
 function lines(arr,cb){let i=0;const nx=()=>{if(i>=arr.length){cb();return;}const a=arr[i++];say(a[0],a[1],a[2],null,nx);};nx();}
 function endTalk(){dlg.style.display='none';talking=false;hush();}
 function doneRow(ref,cb){const r=$('ref');r.textContent=ref||'';const g=document.createElement('button');g.className='go';g.textContent='Tiếp';g.onclick=()=>{hush();cb();};$('opts').appendChild(g);g.focus();}
@@ -330,9 +350,9 @@ function balance(o,cb){open(o.name,'<p>'+o.text+'</p><div class="bal"><i></i><b 
     const inz=Math.abs(x)<.4;prog=Math.max(0,prog+(inz?.05:-.025));$('balP').style.left=(50+x*46)+'%';$('balP').className=inz?'in':'';const p=Math.min(1,prog/need);$('barI').style.width=p*100+'%';if(o.onP)o.onP(p,x);if(prog>=need)end();},50);
   balSkip=end;$('balR').focus();}
 function story(panels,cb){const el=$('story');let i=0;mode='story';ui();const show=()=>{const p=panels[i];cine=p.cam?{pos:new T.Vector3(p.cam[0],p.cam[1],p.cam[2]),look:new T.Vector3(p.cam[3],p.cam[4],p.cam[5])}:cine;
-    $('sT').textContent=p.t||'';$('sX').textContent=p.x;$('sR').textContent=p.ref||'';$('sN').textContent=(i+1)+' / '+panels.length;spoken=p.x;$('sGo').focus();if(AUTO)speak();};
+    $('sT').textContent=p.t||'';$('sX').textContent=p.x;$('sR').textContent=p.ref||'';$('sN').textContent=(i+1)+' / '+panels.length;spoken=p.x;gateSet($('sGo'),next,'Tiếp');if(reads())speak();};
   el.style.display='flex';$('sHear').style.display=canSpeak?'':'none';$('sHear').onclick=speak;
-  $('sGo').onclick=()=>{hush();i++;if(i>=panels.length){el.style.display='none';cine=null;mode='explore';ui();cb();}else show();};show();}
+  const next=()=>{i++;if(i>=panels.length){el.style.display='none';cine=null;mode='explore';ui();cb();}else show();};show();}
 function fade(cb){const f=$('fade');f.style.opacity=1;f.style.pointerEvents='auto';setTimeout(()=>{cb();setTimeout(()=>{f.style.opacity=0;f.style.pointerEvents='none';},120);},420);}
 function setCine(c){cine=c?{pos:new T.Vector3(c[0],c[1],c[2]),look:new T.Vector3(c[3],c[4],c[5])}:null;}
 
@@ -359,7 +379,7 @@ function auStart(){fxGo=true;auCtx();if(bgmOn)return;
   const p=bgm.play();if(p&&p.then)p.then(()=>{bgmOn=true;}).catch(()=>{});}
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,auStart,{passive:true}));
 if(isIOS)document.body.classList.add('ios');
-document.addEventListener('visibilitychange',()=>{if(document.hidden){bgm.pause();bgmOn=false;}else auStart();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){bgm.pause();bgmOn=false;}else{auStart();if(voice&&voice.paused&&!voice.ended)voice.play().catch(()=>{});}});
 $('bSnd').onclick=$('aMute').onclick=()=>{AU.mute=!AU.mute;auApply();};
 $('aVol').oninput=()=>{AU.vol=$('aVol').value/100;if(AU.vol>0)AU.mute=false;auApply();};
 auRoute(bgm,'bgm');auApply();

@@ -8,7 +8,7 @@ const n=await p.evaluate(()=>CQ.chapters.length);const [a,z]=(process.argv[3]||'
 for(let i=a;i<=z;i++){const r=await p.evaluate(async i=>{const $=id=>document.getElementById(id),sl=ms=>new Promise(r=>__so(r,ms));const rr=CQ.render;CQ.render=()=>{};CQ.dbg.start(i);await sl(60);let last='',same=0;
  for(let k=0;k<900;k++){__f(3);await sl(4);if($('done').style.display==='flex'){CQ.render=rr;return'ok '+k;}
   if($('story').style.display==='flex'){$('sGo').click();continue;}
-  if($('dlg').style.display==='block'){const g=$('dGo');if(g){g.click();continue;}const t=$('tapB');if(t&&!t.disabled){for(let j=0;j<6;j++)t.click();continue;}if($('balL')){CQ.dbg.balWin();continue;}const go=document.querySelector('#opts .go');if(go){go.click();continue;}const o=[...document.querySelectorAll('#opts .opt')].filter(b=>!b.disabled);if(o.length)o[k%o.length].click();continue;}
+  if($('dlg').style.display==='block'){const g=$('dGo')||$('nmGo');if(g){g.click();continue;}const t=$('tapB');if(t&&!t.disabled){for(let j=0;j<6;j++)t.click();continue;}if($('balL')){CQ.dbg.balWin();continue;}const go=document.querySelector('#opts .go');if(go){go.click();continue;}const o=[...document.querySelectorAll('#opts .opt')].filter(b=>!b.disabled);if(o.length)o[k%o.length].click();continue;}
   const s=CQ.dbg.state(),W=CQ.W,st=W.steps[s.step];if(!st||s.talking)continue;const ids=st.collect?st.collect.filter(x=>!CQ.byId(x).got):st.at?[st.at]:[];if(ids.length){const I=CQ.byId(ids[0]);if(!I)return'no target '+ids[0];CQ.dbg.talkId(ids[0]);}}
  CQ.render=rr;const s=CQ.dbg.state();return'STUCK step '+s.step+'/'+s.steps+' '+JSON.stringify(s);},i);console.log(i+1,r);}
 console.log('errors',JSON.stringify([...new Set(errs)].slice(0,10),null,1));await b.close();})();

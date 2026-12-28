@@ -2,6 +2,8 @@
 // and writes audio/voice/lines.json. ids are the FNV-1a hash used by js/engine.js. Run: node tools/extract_lines.mjs
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+// journal pages (js/companion.js) are read aloud too
+const JR=[...fs.readFileSync(path.join(root,'js/companion.js'),'utf8').matchAll(/key:'[^']+',x:'([^']+)'/g)].map(m=>m[1]);
 const files=fs.readdirSync(path.join(root,'js')).filter(f=>/^(ch|acts_).*\.js$/.test(f)).map(f=>'js/'+f);
 function readArg(s,i){let d=0,st=i;while(i<s.length){const c=s[i];if(c==="'"||c==='"'||c==='\x60'){const q=c;i++;while(s[i]!==q){if(s[i]==='\\')i++;i++;}i++;continue;}
   if('([{'.includes(c))d++;else if(')]}'.includes(c)){if(d===0)return[s.slice(st,i).trim(),i];d--;}else if(c===','&&d===0)return[s.slice(st,i).trim(),i];i++;}return[s.slice(st).trim(),i];}
@@ -17,15 +19,20 @@ const strip=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 const hash=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}return(h>>>0).toString(16).padStart(8,'0');};
 // helpers in chapter files that forward text to CQ.say / CQ.lines: [file, function name, arg indexes holding text]
 const EXTRA=[['js/ch_bethesda.js','wait',[3]],['js/ch_shepherd.js','lie',[2,3]]];
+const NAMES=[...fs.readFileSync(path.join(root,'js/companion.js'),'utf8').match(/NAMES=\[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
 const out=new Map(),miss=[];
 for(const f of files){const s=fs.readFileSync(path.join(root,f),'utf8');const vars={};
   for(const m of s.matchAll(/const\s+([A-Za-z_$][\w$]*)\s*=\s*('(?:[^'\\]|\\.)*')\s*[;,]/g)){const v=ev(m[2],{});if(typeof v==='string')vars[m[1]]=v;}
-  const add=t=>{if(typeof t!=='string')return;const x=strip(t);if(x&&!out.has(x))out.set(x,f);};
+  const add=t=>{if(typeof t!=='string')return;/* {L} = the lamb's name: one recording per name the child can pick */for(const n of t.includes('{L}')?NAMES:['']){const x=strip(t.split('{L}').join(n));if(x&&!out.has(x))out.set(x,f);}};
   for(const m of s.matchAll(/CQ\.(say|lines)\(/g)){const a=args(s,m.index+m[0].length);
     if(m[1]==='say'){const v=ev(a[1]||'',vars);if(typeof v==='string')add(v);else miss.push(f+': say('+(a[1]||'').slice(0,50)+')');}
     else{const v=ev(a[0]||'',vars);if(Array.isArray(v)){for(const x of v){if(Array.isArray(x)&&typeof x[1]==='string')add(x[1]);else miss.push(f+': lines item');}}else miss.push(f+': lines('+(a[0]||'').slice(0,50)+')');}}
+  /* CQ.heart({q,options:[{t,say}]}): the question with its options, then the reply to each */
+  for(const m of s.matchAll(/CQ\.heart\(/g)){const v=ev(args(s,m.index+m[0].length)[0]||'',vars);if(!v||!v.options){miss.push(f+': heart');continue;}add(v.q+' '+v.options.map(o=>o.t).join(' '));v.options.forEach(o=>add(o.say));}
+  for(const m of s.matchAll(/CQ\.(assemble|nameLamb)\(/g)){const v=ev(args(s,m.index+m[0].length)[0]||'',vars);if(v&&v.q)add(v.q);else if(m[1]==='assemble')miss.push(f+': assemble');}
   for(const [ef,fn,idx] of EXTRA){if(ef!==f)continue;for(const m of s.matchAll(new RegExp('\\b'+fn+'\\(','g'))){if(/const\s*$|=\s*$/.test(s.slice(m.index-8,m.index)))continue;const a=args(s,m.index+m[0].length);for(const k of idx){const v=ev(a[k]||'',vars);if(typeof v==='string')add(v);}}}
   const im=s.indexOf('intro:[');if(im>=0){const v=ev(readArg(s,im+6)[0],vars);if(Array.isArray(v))v.forEach(p=>add(p&&p.x));else miss.push(f+': intro');}}
+for(const t of JR)for(const n of t.includes('{L}')?NAMES:['']){const x=t.split('{L}').join(n);if(!out.has(x))out.set(x,'js/companion.js');}
 const list=[...out].map(([text,file])=>({id:hash(text),file,text}));
 fs.writeFileSync(path.join(root,'audio/voice/lines.json'),JSON.stringify(list,null,1));
 console.log('lines',list.length,'chars',list.reduce((a,x)=>a+x.text.length,0));

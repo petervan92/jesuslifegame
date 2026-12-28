@@ -49,7 +49,39 @@ CQ.chapters.push({id:'ch2',no:2,title:'Sông Giô-đanh',sub:'Chúa Giê-su ch�
   CQ.addInter({id:'w1',P:w1,name:'cô Ma-thê',h:2.05,side:1,run:d=>CQ.say('Cô Ma-thê','Cô đi bộ ba ngày đường từ Giê-ru-sa-lem xuống đây để nghe Giăng giảng đó cháu.',null,'Đóng',d)});
 
   W.player=CQ.place(CQ.makeChar(CQ.CAST.eli),0,26,Math.PI);
+
+  /* Ê-li's own story (invented): his father gives him a weak newborn lamb, and he builds it a little shelter. Kept after every R() call above. */
+  const BX=5.5,BZ=22,hut=new T.Group();hut.position.set(BX,H(BX,BZ),BZ);hut.rotation.y=-.35;W.scene.add(hut);
+  const pole=toon('#8a5a34'),leaf=toon('#7fae45'),reed=toon('#d9b866'),hay=toon('#f0cf6a'),gold=toon('#f2c14e',{emissive:'#7a4a00',emissiveIntensity:.4});
+  const part=f=>{const g=new T.Group();hut.add(g);f(g);g.visible=false;return g;};
+  const p1=part(g=>{for(const x of[-1,1])for(const z of[-.75,.75])mesh(new T.CylinderGeometry(.08,.09,1.7,9),pole,x,.85,z,g);}),
+    p2=part(g=>{for(const z of[-.75,.75])mesh(new T.BoxGeometry(2.4,.13,.13),pole,0,1.7,z,g);for(const x of[-1,1])mesh(new T.BoxGeometry(.13,.13,1.8),pole,x,1.78,0,g);}),
+    p3=part(g=>{for(let i=0;i<13;i++)mesh(new T.CylinderGeometry(.075,.075,1.45,7),reed,-.92+i*.153,.76,-.72,g);for(const y of[.4,1.15])mesh(new T.BoxGeometry(2,.07,.2),pole,0,y,-.72,g);}),
+    p4=part(g=>{for(const s of[-1,1])for(let i=0;i<7;i++){const m=mesh(new T.SphereGeometry(.5,10,6),leaf,-1.05+i*.35,2.02,s*.5,g);m.scale.set(.42,.1,1.35);m.rotation.x=s*.5;}}),
+    p5=part(g=>{const m=mesh(new T.SphereGeometry(.8,16,8),hay,0,.06,0,g);m.scale.set(1,.24,.75);for(let i=0;i<14;i++){const a=i*.449,q=mesh(new T.CylinderGeometry(.02,.02,.5,4),hay,Math.cos(a)*.62,.16,Math.sin(a)*.46,g);q.rotation.set(1.3,a*2,.3);}}),
+    p6=part(g=>{mesh(new T.CylinderGeometry(.015,.015,.26,5),pole,0,1.54,.82,g);mesh(new T.CylinderGeometry(.06,.15,.22,12),gold,0,1.33,.82,g);mesh(new T.SphereGeometry(.05,8,6),pole,0,1.2,.82,g);});
+  const S1='<g stroke="#8a5a34" stroke-width="5" stroke-linecap="round">',PARTS=[
+    {t:'Bốn cây cọc',obj:p1,svg:S1+'<path d="M12 8v38M25 8v38M39 8v38M52 8v38"/></g>'},
+    {t:'Thanh ngang',obj:p2,svg:S1+'<path d="M8 16h48M8 38h48M16 8v38M48 8v38"/></g>'},
+    {t:'Vách sậy',obj:p3,svg:'<g stroke="#d0a848" stroke-width="5"><path d="M10 6v42M18 6v42M26 6v42M34 6v42M42 6v42M50 6v42"/></g><path d="M5 17h52M5 37h52" stroke="#8a5a34" stroke-width="3"/>'},
+    {t:'Mái lá',obj:p4,svg:'<path d="M32 6L4 40q7 6 12 0q6 6 11 0q5 6 11 0q5 6 11 0q6 6 11 0z" fill="#7fae45"/><path d="M32 6L16 40M32 6L27 40M32 6L38 40M32 6L49 40" stroke="#4f7d28" stroke-width="2"/>'},
+    {t:'Ổ rơm',obj:p5,svg:'<ellipse cx="32" cy="36" rx="27" ry="11" fill="#f0c74e"/><path d="M8 34l-4-9M18 28l-3-10M32 26v-11M45 28l4-10M56 34l5-9M20 38l12-5M34 41l12-6" stroke="#b98a24" stroke-width="2.5"/>'},
+    {t:'Chuông nhỏ',obj:p6,svg:'<path d="M32 6v7" stroke="#8a5a34" stroke-width="4"/><path d="M20 38q3-4 3-14q0-11 9-11t9 11q0 10 3 14z" fill="#f2c14e" stroke="#a87d1c" stroke-width="2"/><circle cx="32" cy="43" r="4" fill="#8a5a34"/>'}];
+  const mat=(id,x,z,name,f)=>{const g=new T.Group();g.position.set(x,H(x,z),z);W.scene.add(g);f(g);CQ.addInter({id,obj:g,x,z,name,verb:'Nhặt ',h:1.1,r:2.2,g});};
+  mat('m0',-9,26,'cành cây',g=>{for(let i=0;i<5;i++){const m=mesh(new T.CylinderGeometry(.07,.08,1.7,8),pole,0,.1+(i%2)*.13,-.3+i*.15,g);m.rotation.z=Math.PI/2;m.rotation.y=(i-2)*.08;}});
+  mat('m1',11,28,'lá cọ',g=>{for(let i=0;i<5;i++){const a=i*1.257,m=mesh(new T.SphereGeometry(.5,10,6),leaf,Math.cos(a)*.35,.12+i*.03,Math.sin(a)*.35,g);m.scale.set(1.3,.12,.4);m.rotation.y=-a;}});
+  mat('m2',2,34,'bó rơm',g=>{const m=mesh(new T.CylinderGeometry(.32,.42,.9,12),hay,0,.45,0,g);mesh(new T.TorusGeometry(.35,.05,6,16),pole,0,.5,0,g).rotation.x=Math.PI/2;});
+  const DX=-3,DZ=19;CQ.lamb(DX+1.3,DZ+1.1,'stay');
   W.steps=[
+   {at:'dad',text:'Cha Na-than gọi! Lại gần cha',run:n=>{CQ.movePlayer(-1.2,22.6,.3);CQ.face(dad,-1.2,22.6);CQ.face(W.player,-2,20);CQ.setCine([2.8,H(2,24)+2.3,25,-1.6,H(-2,20)+.5,20.2]);
+     CQ.lines([['Cha Na-than','Ê-li, lại đây con! Đêm qua chiên mẹ sinh được một chú chiên con. Nó yếu lắm, chưa theo kịp bầy.',null],
+      ['Cha Na-than','Hồi nhỏ, cha từng đi tìm bốn con chiên lạc giữa đêm. Nay con đủ lớn rồi. Cha giao chú chiên này cho con chăm sóc.',null]],()=>
+     CQ.nameLamb({q:'Từ hôm nay, chú chiên con là bạn của con. Con đặt tên cho chú là gì?'},()=>
+     CQ.say('Cha Na-than','{L}! Tên hay quá! Chiên quen dần tiếng người chăm nó. Con cứ gọi tên, rồi {L} sẽ biết tiếng con.',null,null,()=>{CQ.lamb.mode('follow');CQ.setCine(null);n();})));}},
+   {collect:['m0','m1','m2'],text:()=>'Tìm cành cây, lá cọ và rơm để dựng chòi cho '+CQ.lamb.called(),each:I=>{I.hidden=true;I.g.visible=false;CQ.lamb.love(2);},
+    run:n=>{CQ.movePlayer(BX-2.2,BZ+2.6,.4);CQ.lamb.mode('stay');CQ.lamb.put(BX+2,BZ+1.7,-2.2);const far=innerWidth<innerHeight?1.8:1;/* phones held upright: step back so the whole shelter fits */CQ.setCine([BX+.4,H(BX,BZ)+2.9*far,BZ+6.2*far,BX,H(BX,BZ)-(far>1?1.4:.1),BZ]);
+     CQ.assemble({name:'Dựng chòi',q:'Mình cùng dựng chòi nhé! Nhìn chỗ đang sáng, rồi chọn mảnh vừa với chỗ đó.',parts:PARTS},()=>{W.circles.push({x:BX,z:BZ,r:1.15});CQ.lamb.go(BX+.5,BZ+1.1,()=>CQ.lamb.love(5));
+      CQ.say('Ê-li','{L} ơi, nhà của em đây! Nắng không làm em mệt, gió không làm em lạnh nữa nhé.',null,null,()=>{CQ.lamb.mode('follow');CQ.setCine(null);n();});});}},
    {at:'john',text:'Xuống bờ sông nghe Giăng giảng',run:n=>CQ.say('Người kể chuyện','Vả, Giăng mặc áo bằng lông lạc đà, buộc dây lưng bằng da; ăn, thì ăn những châu chấu và mật ong rừng.','Ma-thi-ơ 3:4',null,()=>
      CQ.fillWord({name:'Giăng Báp-tít',before:'Các ngươi phải',after:', vì nước thiên đàng đã đến gần!',options:['đi ngủ','chạy trốn','ăn năn'],answer:'ăn năn',ref:'Ma-thi-ơ 3:2',wrong:'Chưa đúng. Giăng kêu gọi mọi người quay về với Đức Chúa Trời.'},n))},
    {text:'Có một người từ Ga-li-lê đến',run:n=>{jesus.g.visible=true;CQ.place(jesus,26,34,0);CQ.walkTo(jesus,4.4,10.6,3.4,()=>CQ.face(jesus,2,jz));CQ.setCine([-13,3.4,8.5,5,1.3,9.5]);john.noTurnT=1;
@@ -60,5 +92,12 @@ CQ.chapters.push({id:'ch2',no:2,title:'Sông Giô-đanh',sub:'Chúa Giê-su ch�
       CQ.say('Người kể chuyện','Giăng làm phép báp-têm cho Ngài dưới sông. Vừa khi Chúa Giê-su ra khỏi nước, các từng trời mở ra.','Theo Ma-thi-ơ 3:16',null,()=>{john.raise=0;beamOn=1;bird.visible=true;CQ.setCine([-7,1.6,jz+7,3.3,9.5,jz+.6]);n();});}));});}},
    {at:'dove',taps:5,text:'Chạm vào chim bồ câu đang bay xuống',each:(I,k)=>{dn=k;},
     run:n=>{CQ.setCine([2.6,3.4,jz+7.2,3,.5,jz+.6]);CQ.say('Người kể chuyện','Thánh Linh của Đức Chúa Trời ngự xuống như chim bồ câu, đậu trên Ngài.','Theo Ma-thi-ơ 3:16',null,()=>
-     CQ.order({name:'Tiếng từ trên trời',q:'Có tiếng từ trên trời phán. Chạm vào các mảnh theo đúng thứ tự để ghép lại lời ấy.',chunks:['Nầy là','Con yêu dấu của ta,','đẹp lòng ta','mọi đàng.'],ref:'Ma-thi-ơ 3:17'},()=>{CQ.setCine(null);n();}));}}];
+     CQ.order({name:'Tiếng từ trên trời',q:'Có tiếng từ trên trời phán. Chạm vào các mảnh theo đúng thứ tự để ghép lại lời ấy.',chunks:['Nầy là','Con yêu dấu của ta,','đẹp lòng ta','mọi đàng.'],ref:'Ma-thi-ơ 3:17'},()=>{CQ.setCine(null);n();}));}},
+   {at:'dad',text:'Kể cho cha nghe điều Ê-li vừa thấy',run:n=>{CQ.movePlayer(-1.2,22.6,.3);CQ.face(dad,-1.2,22.6);CQ.face(W.player,-3,19);CQ.lamb.mode('follow');CQ.lamb.put(.2,21.6,-1.6);CQ.setCine([2.8,H(2,24)+2.3,25,-1.6,H(-2,20)+.5,20.2]);
+     CQ.heart({key:'jordan',name:'Cha Na-than',q:'Con vừa thấy trời mở ra và nghe tiếng từ trời. Trong lòng con thế nào, Ê-li?',options:[
+       {e:'😊',t:'Con vui lắm!',who:'Cha Na-than',say:'Cha cũng vui, con ạ. Đêm ở Bết-lê-hem, thiên sứ nói đó là tin vui cho muôn dân. Hôm nay cha lại thấy niềm vui ấy.'},
+       {e:'😮',t:'Con ngạc nhiên quá!',who:'Cha Na-than',say:'Cha cũng từng ngạc nhiên như con, vào cái đêm thiên sứ hiện ra. Có những điều mình phải ngắm thật lâu mới hiểu.'},
+       {e:'😟',t:'Con hơi sợ.',who:'Cha Na-than',say:'Sợ cũng không sao đâu con. Đêm thiên sứ hiện ra, cha cũng run lắm. Rồi thiên sứ bảo: đừng sợ. Con cứ nắm tay cha nhé.'}]},()=>
+     CQ.say('Cha Na-than','Con để ý không? Tiếng từ trời gọi Ngài là Con yêu dấu. Được yêu thương là điều quý nhất. {L} cũng cần con yêu thương như thế.',null,null,()=>
+     CQ.journal('ch2',()=>{CQ.setCine(null);n();})));}}];
  }});

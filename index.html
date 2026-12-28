@@ -107,7 +107,7 @@ button:focus-visible{outline:3px solid var(--wheat);outline-offset:2px}
 @keyframes stamp{from{transform:rotate(-8deg) scale(2.2);opacity:0}}
 #fade{position:fixed;inset:0;z-index:40;background:#0a1a24;opacity:0;pointer-events:none;transition:opacity .4s}
 #err{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--lake)}
-@media (max-width:560px){#chip b{font-size:15px}#dlg p{font-size:16.5px}.opt,.go{font-size:15.5px;padding:10px 14px}.tapbtn{width:112px;height:112px}}
+@media (max-width:560px){.piece{min-width:92px;padding:8px 6px;font-size:12.5px}#chip b{font-size:15px}#dlg p{font-size:16.5px}.opt,.go{font-size:15.5px;padding:10px 14px}.tapbtn{width:112px;height:112px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* treasure hunt and map (js/extras.js) */
@@ -149,6 +149,18 @@ svg .wreg{font:800 15px var(--body);fill:#2f6a82;letter-spacing:.3em;text-anchor
 #mapTabs{margin-bottom:8px}#mapTabs button{font-size:13.5px}#mapCol{flex:1 1 58%;min-width:0;display:flex;flex-direction:column}
 svg .ring{fill:none;stroke:#c2503c;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ping 1.6s ease-out infinite}
 @keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(3);opacity:0}}
+
+/* Ê-li's lamb, build mini-game and journal (js/companion.js) */
+#dlg .em{font-size:30px;line-height:1;margin-right:12px;vertical-align:middle}
+#dlg .row.col .opt.heart{display:flex;align-items:center}
+.opt.sel{background:var(--wheat);color:#2a2008;border-color:var(--wheat)}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid rgba(246,237,216,.35);padding:0}.sw.sel{border-color:#fff;box-shadow:0 0 0 3px var(--wheat)}
+.piece{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--linen);color:#3a2a12;border-radius:14px;padding:8px 12px;font-weight:700;font-size:14px;border:3px solid transparent;min-width:104px}
+.piece svg{width:64px;height:54px}.piece.no{border-color:var(--madder)}
+.jr{background:#f6edd8;color:#3a2a12;border-radius:12px;padding:14px 16px;margin:10px 0;font-size:16.5px}
+.jr b{font-family:var(--display);font-size:19px;color:#8a3424}.jr p{margin:6px 0}.jr .ask{border-top:2px dashed #c9a878;padding-top:8px;font-weight:600}
+#dlg.page{background:#f6edd8;color:#3a2a12}#dlg.page h3{color:#8a3424}#dlg.page .alt{color:var(--linen)}
+#jrOpen{margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -200,18 +212,20 @@ svg .ring{fill:none;stroke:#c2503c;stroke-width:3;transform-box:fill-box;transfo
 <div id="done"><div class="card">
   <div class="stamp"><b id="stNo"></b><span id="stName"></span></div>
   <h2 id="dnT"></h2><p id="dnX"></p><div class="ref" id="dnR"></div><p id="dnGem"></p>
-  <div class="row"><button class="alt" id="dnMenu">Danh sách chương</button><button class="go" id="dnNext" style="margin:0">Chương tiếp theo</button></div>
+  <div class="row"><button class="alt" id="dnJr" style="display:none">Nhật ký</button><button class="alt" id="dnMenu">Danh sách chương</button><button class="go" id="dnNext" style="margin:0">Chương tiếp theo</button></div>
 </div></div>
 
 <div id="title"><div class="card">
   <div class="eyebrow">Bản chơi thử</div>
   <h1>Christ Quest</h1>
   <div class="tag">A Life of Miracle</div>
+  <button class="alt" id="jrOpen">Nhật ký của Ê-li</button>
   <div id="chList"></div>
 </div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="panel" id="gemP" role="dialog" aria-label="Kho báu"><div class="card"><button class="x" aria-label="Đóng">&times;</button><h3>Kho báu của bạn</h3><div id="gemBody"></div></div></div>
 <div class="panel" id="mapP" role="dialog" aria-label="Bản đồ"><div class="card"><button class="x" aria-label="Đóng">&times;</button><div id="mapCol"><div class="seg" id="mapTabs" role="group" aria-label="Chọn bản đồ"><button data-m="il">Thời Chúa Giê-su</button><button data-m="med">Thời các sứ đồ</button></div><div id="mapSvg"></div></div><div id="mapCap"></div></div></div>
+<div class="panel" id="jrP" role="dialog" aria-label="Nhật ký của Ê-li"><div class="card"><button class="x" aria-label="Đóng">&times;</button><h3>Nhật ký của Ê-li</h3><div id="jrBody"></div></div></div>
 <div id="fade"></div>
 <div id="err"><div><h2 style="font-family:var(--display)">Chưa tải được cảnh 3D</h2><p>Trình duyệt này không bật WebGL hoặc thư viện 3D không tải được. Hãy thử mở lại bằng Chrome hoặc Safari mới.</p></div></div>
 
@@ -261,6 +275,7 @@ svg .ring{fill:none;stroke:#c2503c;stroke-width:3;transform-box:fill-box;transfo
 <script src="js/acts_rome.js"></script>
 <script src="js/map_med.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/companion.js"></script>
 <script>if(window.CQ&&CQ.boot)CQ.boot();</script>
 </body>
 </html>

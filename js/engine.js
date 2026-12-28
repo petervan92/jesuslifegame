@@ -319,7 +319,7 @@ function setAuto(v){AUTO=v;try{localStorage.setItem('cq-auto',v?'1':'0');}catch(
 $('bRead').onclick=()=>setAuto(!AUTO);$('rAuto').onclick=()=>setAuto(!AUTO);autoUI();
 const strip=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 function open(name,html){sfx('open');dlg.style.display='block';dlg.className='';$('dName').textContent=name;$('dBody').innerHTML=html;spoken=strip(html);}
-function say(name,text,ref,btn,cb){open(name,'<p>'+text+'</p>'+(ref?'<div class="ref">'+ref+'</div>':'')+'<div class="row">'+(canSpeak?'<button class="alt" id="dHear">Nghe đọc</button>':'')+'<button class="go" id="dGo">'+(btn||'Tiếp')+'</button></div>');
+function say(name,text,ref,btn,cb){if(CQ.tok)text=CQ.tok(text);open(name,'<p>'+text+'</p>'+(ref?'<div class="ref">'+ref+'</div>':'')+'<div class="row">'+(canSpeak?'<button class="alt" id="dHear">Nghe đọc</button>':'')+'<button class="go" id="dGo">'+(btn||'Tiếp')+'</button></div>');
   spoken=strip(text);if(canSpeak)$('dHear').onclick=speak;gateSet($('dGo'),cb,btn||'Tiếp');if(reads())speak();}
 function lines(arr,cb){let i=0;const nx=()=>{if(i>=arr.length){cb();return;}const a=arr[i++];say(a[0],a[1],a[2],null,nx);};nx();}
 function endTalk(){dlg.style.display='none';talking=false;hush();}
@@ -462,7 +462,7 @@ function frame(){requestAnimationFrame(frame);if(!W||!W.player)return;const dt=M
 
 /* renderer, camera, view: read-only access for optional layers such as js/hd.js; CQ.render (unset by default) may replace the final draw */
 Object.assign(CQ,{renderer,camera,view:()=>({yaw,pitch,dist,mode,cine,talking}),T,R,rr,sm,C,noise,toon,mesh,canvasTex,boxUV,M,grad,G,distPath,terrain,sky,water,setTod,jar,house,wallBox,palm,olive,bush,scatter,sheep,boat,campfire,crowd,ring,rockTomb,zones,goZone,balance,outlineMat,makeChar,place,walkTo,face,dove,addInter,byId,marks,say,lines,fillWord,choice,order,tapFill,story,fade,setCine,
-  sfx,collide,st:()=>({mode,talking,chIdx}),prog:()=>prog,
+  openDlg:open,readOut:t=>{spoken=strip(t);if(reads())speak();},hush,sfx,collide,st:()=>({mode,talking,chIdx}),prog:()=>prog,
   movePlayer:(x,z,y)=>{place(W.player,x,z);if(y!=null)yaw=y;first=true;hook('zone');},
   boot:()=>{CQ.chapters.sort((a,b)=>a.no-b.no);buildMenu();load(0);mode='menu';ui();frame();},
   dbg:{start:startChapter,state:()=>({mode,talking,step:W.step,steps:W.steps.length}),yaw:v=>{yaw=v;},pitch:v=>{pitch=v;},talkId:id=>talk(byId(id)),balWin:()=>{if(balSkip)balSkip();},tap,setCtrl}});

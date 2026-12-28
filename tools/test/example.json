@@ -1,0 +1,20 @@
+[
+ {
+  "js": "localStorage.setItem('cq-lock','0')"
+ },
+ {
+  "js": "CQ.dbg.start(3)",
+  "wait": 1600
+ },
+ {
+  "adv": 12,
+  "out": "ch4_story.jpg"
+ },
+ {
+  "js": "document.querySelectorAll('.go.wait').length&&document.getElementById('rLock').click();for(let n=0;n<9&&document.getElementById('story').style.display==='flex';n++)document.getElementById('sGo').click()"
+ },
+ {
+  "adv": 50,
+  "out": "ch4_play.jpg"
+ }
+]

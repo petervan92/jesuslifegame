@@ -29,4 +29,8 @@ jobs:
             .github/**
             tools/**
             README.md
+            CLAUDE.md
+            .gitignore
+            .vercelignore
+            .claude/**
             CREDITS.md

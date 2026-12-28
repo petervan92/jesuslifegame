@@ -1,0 +1,13 @@
+{
+  "name": "christ-quest-tests",
+  "private": true,
+  "scripts": {
+    "play": "node play.js",
+    "lock": "node lock.js ok",
+    "shots": "node shot.js index.html example.json"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1",
+    "three": "0.128.0"
+  }
+}
